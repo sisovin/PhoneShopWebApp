@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone 15 Pro Max - PhoneShop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        primaryHover: '#4f46e5',
+                        secondary: '#0ea5e9',
+                        accent: '#f59e0b',
+                        success: '#22c55e',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        dark: '#0a0a14',
+                        darker: '#05050c',
+                        surface: '#121225',
+                        surfaceLight: '#1a1a35',
+                        surfaceLighter: '#252545',
+                        border: '#2a2a50',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a14; color: #e2e8f0; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #121225; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); transition: all 0.3s ease; }
+        .btn-primary:hover { background: linear-gradient(135deg, #818cf8, #6366f1); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+        
+        .btn-secondary { background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); transition: all 0.3s ease; }
+        .btn-secondary:hover { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.4); }
+        
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+        .product-card { transition: all 0.3s ease; }
+        
+        .thumb-img { transition: all 0.2s; border: 2px solid transparent; }
+        .thumb-img.active { border-color: #6366f1; }
+        .thumb-img:hover { border-color: rgba(99,102,241,0.5); }
+        
+        .color-option { transition: all 0.2s; border: 2px solid transparent; }
+        .color-option.active { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.3); }
+        
+        .tab-btn.active { color: #6366f1; border-bottom-color: #6366f1; }
+        .tab-btn { border-bottom: 2px solid transparent; transition: all 0.2s; }
+        
+        .toast-enter { animation: toastEnter 0.3s ease-out; }
+        @keyframes toastEnter { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .cart-badge { animation: popIn 0.3s ease-out; }
+        @keyframes popIn { 0% { transform: scale(0); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+        @media (max-width: 768px) {
+            .product-image-container { position: sticky; top: 0; z-index: 10; }
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-darker/90 backdrop-blur-xl border-b border-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-white"></i>
+                    </div>
+                    <span class="text-lg font-bold" style="background: linear-gradient(135deg, #6366f1, #0ea5e9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">PhoneShop</span>
+                </a>
+                
+                <div class="hidden md:flex flex-1 max-w-md mx-8 relative">
+                    <input type="text" placeholder="Search phones & accessories..." class="bg-surfaceLight border border-border rounded-xl py-2.5 pl-10 pr-4 w-full text-sm text-white placeholder-gray-500 focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="text-gray-400 hover:text-white transition text-sm hidden sm:block">
+                        <i class="fas fa-store mr-1"></i> Store
+                    </a>
+                    <button onclick="showCart()" class="relative p-2 rounded-lg hover:bg-surface text-gray-400 hover:text-white transition">
+                        <i class="fas fa-shopping-cart text-lg"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 bg-primary text-white text-xs rounded-full flex items-center justify-center font-bold hidden">0</span>
+                    </button>
+                    <div class="flex items-center gap-2 cursor-pointer">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-sm font-bold">J</div>
+                        <span class="text-sm font-medium text-gray-300 hidden sm:block">John</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 fade-in">
+        <!-- Breadcrumb -->
+        <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6 flex-wrap">
+            <a href="index.html" class="hover:text-primary transition">Home</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <a href="index.html" onclick="event.preventDefault()" class="hover:text-primary transition">Smartphones</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <span class="text-white truncate max-w-[150px] sm:max-w-xs">iPhone 15 Pro Max</span>
+        </nav>
+
+        <!-- Product Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            <!-- Image Gallery -->
+            <div class="product-image-container space-y-4">
+                <div class="aspect-square bg-surface rounded-2xl border border-border overflow-hidden flex items-center justify-center relative group">
+                    <img id="main-image" src="https://placehold.co/600x600/121225/6366f1?text=iPhone+15+Pro+Max" alt="Product Image" class="max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-105">
+                    <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-surface/80 backdrop-blur flex items-center justify-center text-gray-400 hover:text-red-400 transition" onclick="toggleWishlist(this)">
+                        <i class="far fa-heart text-lg"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                    <button onclick="changeImage(0)" class="thumb-img active aspect-square bg-surface rounded-xl border border-border overflow-hidden flex items-center justify-center">
+                        <img src="https://placehold.co/100x100/121225/6366f1?text=1" class="max-w-full max-h-full object-contain">
+                    </button>
+                    <button onclick="changeImage(1)" class="thumb-img aspect-square bg-surface rounded-xl border border-border overflow-hidden flex items-center justify-center">
+                        <img src="https://placehold.co/100x100/121225/0ea5e9?text=2" class="max-w-full max-h-full object-contain">
+                    </button>
+                    <button onclick="changeImage(2)" class="thumb-img aspect-square bg-surface rounded-xl border border-border overflow-hidden flex items-center justify-center">
+                        <img src="https://placehold.co/100x100/121225/f59e0b?text=3" class="max-w-full max-h-full object-contain">
+                    </button>
+                    <button onclick="changeImage(3)" class="thumb-img aspect-square bg-surface rounded-xl border border-border overflow-hidden flex items-center justify-center">
+                        <img src="https://placehold.co/100x100/121225/22c55e?text=4" class="max-w-full max-h-full object-contain">
+                    </button>
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="space-y-6">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-success/10 text-success text-xs font-medium px-2.5 py-1 rounded-lg"><i class="fas fa-check mr-1"></i>In Stock</span>
+                        <span class="bg-primary/10 text-primary text-xs font-medium px-2.5 py-1 rounded-lg">Best Seller</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-bold text-white mb-2">iPhone 15 Pro Max</h1>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="flex text-accent text-sm">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="text-gray-400 text-sm">4.8 (342 reviews)</span>
+                        <span class="text-gray-600 text-sm">|</span>
+                        <span class="text-gray-400 text-sm">1.2k sold</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-baseline gap-3 mb-2">
+                        <span class="text-3xl font-bold text-white">$1,199.00</span>
+                        <span class="text-lg text-gray-500 line-through">$1,299.00</span>
+                        <span class="text-success text-sm font-medium bg-success/10 px-2 py-0.5 rounded">Save 8%</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">Free shipping on orders over $50 · 30-day returns</p>
+                </div>
+
+                <div class="border-t border-border pt-6">
+                    <h3 class="text-sm font-semibold text-white mb-3">Color</h3>
+                    <div class="flex flex-wrap gap-3 mb-6">
+                        <button onclick="selectColor(this, 'Natural Titanium')" class="color-option active flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceLight border border-border">
+                            <span class="w-5 h-5 rounded-full" style="background: #a0a0a0"></span>
+                            <span class="text-sm text-white">Natural Titanium</span>
+                        </button>
+                        <button onclick="selectColor(this, 'Blue Titanium')" class="color-option flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceLight border border-border">
+                            <span class="w-5 h-5 rounded-full" style="background: #4a5a6a"></span>
+                            <span class="text-sm text-gray-400">Blue Titanium</span>
+                        </button>
+                        <button onclick="selectColor(this, 'White Titanium')" class="color-option flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceLight border border-border">
+                            <span class="w-5 h-5 rounded-full" style="background: #e0e0e0"></span>
+                            <span class="text-sm text-gray-400">White Titanium</span>
+                        </button>
+                        <button onclick="selectColor(this, 'Black Titanium')" class="color-option flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceLight border border-border">
+                            <span class="w-5 h-5 rounded-full" style="background: #1a1a1a"></span>
+                            <span class="text-sm text-gray-400">Black Titanium</span>
+                        </button>
+                    </div>
+
+                    <h3 class="text-sm font-semibold text-white mb-3">Storage</h3>
+                    <div class="flex flex-wrap gap-3 mb-6">
+                        <button onclick="selectOption(this, 'storage')" class="active border-primary bg-primary/10 text-white px-5 py-2.5 rounded-xl border text-sm font-medium transition">256GB</button>
+                        <button onclick="selectOption(this, 'storage')" class="border-border bg-surfaceLight text-gray-300 px-5 py-2.5 rounded-xl border text-sm font-medium hover:border-primary transition">512GB</button>
+                        <button onclick="selectOption(this, 'storage')" class="border-border bg-surfaceLight text-gray-300 px-5 py-2.5 rounded-xl border text-sm font-medium hover:border-primary transition">1TB</button>
+                    </div>
+                </div>
+
+                <div class="border-t border-border pt-6">
+                    <h3 class="text-sm font-semibold text-white mb-3">Quantity</h3>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="flex items-center gap-0 bg-surfaceLight rounded-xl border border-border p-1">
+                            <button onclick="updateQty(-1)" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-primary/10 hover:text-primary transition"><i class="fas fa-minus text-xs"></i></button>
+                            <span id="quantity" class="text-white font-semibold w-10 text-center">1</span>
+                            <button onclick="updateQty(1)" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-primary/10 hover:text-primary transition"><i class="fas fa-plus text-xs"></i></button>
+                        </div>
+                        <span class="text-gray-500 text-sm">45 units available</span>
+                    </div>
+                </div>
+
+                <div class="border-t border-border pt-6 flex flex-col sm:flex-row gap-3">
+                    <button onclick="addToCart()" class="flex-1 btn-primary py-4 rounded-xl font-semibold text-white flex items-center justify-center gap-2 text-lg">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                    <button onclick="buyNow()" class="flex-1 btn-secondary py-4 rounded-xl font-semibold text-white flex items-center justify-center gap-2 text-lg">
+                        <i class="fas fa-bolt"></i> Buy Now
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <div class="flex items-center gap-3 p-4 bg-surfaceLight rounded-xl border border-border">
+                        <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary flex-shrink-0"><i class="fas fa-truck"></i></div>
+                        <div><p class="text-white text-sm font-medium">Free Shipping</p><p class="text-gray-500 text-xs">On orders over $50</p></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-4 bg-surfaceLight rounded-xl border border-border">
+                        <div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary flex-shrink-0"><i class="fas fa-shield-alt"></i></div>
+                        <div><p class="text-white text-sm font-medium">2-Year Warranty</p><p class="text-gray-500 text-xs">Full coverage</p></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-4 bg-surfaceLight rounded-xl border border-border">
+                        <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center text-accent flex-shrink-0"><i class="fas fa-undo"></i></div>
+                        <div><p class="text-white text-sm font-medium">30-Day Returns</p><p class="text-gray-500 text-xs">Money back guarantee</p></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-4 bg-surfaceLight rounded-xl border border-border">
+                        <div class="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center text-success flex-shrink-0"><i class="fas fa-lock"></i></div>
+                        <div><p class="text-white text-sm font-medium">Secure Payment</p><p class="text-gray-500 text-xs">SSL encrypted</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs: Description, Specs, Reviews -->
+        <div class="bg-surface rounded-2xl border border-border overflow-hidden mb-12 fade-in">
+            <div class="flex border-b border-border overflow-x-auto">
+                <button onclick="switchTab('description')" class="tab-btn active px-6 py-4 text-sm font-semibold whitespace-nowrap">Description</button>
+                <button onclick="switchTab('specs')" class="tab-btn px-6 py-4 text-sm font-semibold text-gray-400 whitespace-nowrap">Specifications</button>
+                <button onclick="switchTab('reviews')" class="tab-btn px-6 py-4 text-sm font-semibold text-gray-400 whitespace-nowrap">Reviews (342)</button>
+            </div>
+            
+            <div class="p-6">
+                <div id="tab-description" class="tab-content">
+                    <div class="prose prose-invert max-w-none">
+                        <h3 class="text-white text-lg font-semibold mb-3">Product Overview</h3>
+                        <p class="text-gray-400 leading-relaxed mb-4">The iPhone 15 Pro Max is the most powerful iPhone ever, featuring the revolutionary A17 Pro chip, a stunning titanium design, and an advanced camera system that captures incredible detail.</p>
+                        <p class="text-gray-400 leading-relaxed mb-4">With the new Action button, you can quickly access your favorite features. The 6.7-inch Super Retina XDR display delivers vibrant colors and deep blacks, while ProMotion technology adapts the refresh rate up to 120Hz for smooth scrolling.</p>
+                        <h4 class="text-white font-semibold mt-6 mb-2">Key Features:</h4>
+                        <ul class="text-gray-400 list-disc pl-5 space-y-1">
+                            <li>A17 Pro chip for unmatched performance</li>
+                            <li>Titanium design - strongest and lightest Pro models ever</li>
+                            <li>48MP Main camera with advanced computational photography</li>
+                            <li>USB-C connector with USB 3 for fast transfers</li>
+                            <li>All-day battery life with up to 29 hours video playback</li>
+                            <li>iOS 17 with StandBy and Contact Posters</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="tab-specs" class="tab-content hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <tbody class="divide-y divide-border/50">
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400 w-1/3">Display</td><td class="py-3 px-4 text-white">6.7" Super Retina XDR OLED, 2796 x 1290</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">Processor</td><td class="py-3 px-4 text-white">A17 Pro chip, 6-core GPU</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">Camera</td><td class="py-3 px-4 text-white">48MP Main + 12MP Ultra Wide + 12MP Telephoto</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">Front Camera</td><td class="py-3 px-4 text-white">12MP TrueDepth with autofocus</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">RAM</td><td class="py-3 px-4 text-white">8GB</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">Battery</td><td class="py-3 px-4 text-white">4422 mAh, up to 29h video playback</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">OS</td><td class="py-3 px-4 text-white">iOS 17</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">Connectivity</td><td class="py-3 px-4 text-white">5G, Wi-Fi 6E, Bluetooth 5.3, USB-C</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">Weight</td><td class="py-3 px-4 text-white">221g</td></tr>
+                                <tr class="hover:bg-surfaceLight/50"><td class="py-3 px-4 text-gray-400">Water Resistance</td><td class="py-3 px-4 text-white">IP68 (6m for 30 min)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="tab-reviews" class="tab-content hidden">
+                    <div class="space-y-6">
+                        <div class="flex flex-col sm:flex-row gap-8">
+                            <div class="text-center sm:w-48 flex-shrink-0">
+                                <div class="text-5xl font-bold text-white mb-2">4.8</div>
+                                <div class="flex text-accent justify-center mb-1"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                                <p class="text-gray-400 text-sm">342 reviews</p>
+                            </div>
+                            <div class="flex-1 space-y-2">
+                                <div class="flex items-center gap-3"><span class="text-gray-400 text-sm w-4">5</span><div class="flex-1 bg-surfaceLighter rounded-full h-2.5"><div class="bg-success h-2.5 rounded-full" style="width: 78%"></div></div><span class="text-gray-400 text-sm w-10 text-right">78%</span></div>
+                                <div class="flex items-center gap-3"><span class="text-gray-400 text-sm w-4">4</span><div class="flex-1 bg-surfaceLighter rounded-full h-2.5"><div class="bg-primary h-2.5 rounded-full" style="width: 15%"></div></div><span class="text-gray-400 text-sm w-10 text-right">15%</span></div>
+                                <div class="flex items-center gap-3"><span class="text-gray-400 text-sm w-4">3</span><div class="flex-1 bg-surfaceLighter rounded-full h-2.5"><div class="bg-accent h-2.5 rounded-full" style="width: 4%"></div></div><span class="text-gray-400 text-sm w-10 text-right">4%</span></div>
+                                <div class="flex items-center gap-3"><span class="text-gray-400 text-sm w-4">2</span><div class="flex-1 bg-surfaceLighter rounded-full h-2.5"><div class="bg-warning h-2.5 rounded-full" style="width: 2%"></div></div><span class="text-gray-400 text-sm w-10 text-right">2%</span></div>
+                                <div class="flex items-center gap-3"><span class="text-gray-400 text-sm w-4">1</span><div class="flex-1 bg-surfaceLighter rounded-full h-2.5"><div class="bg-danger h-2.5 rounded-full" style="width: 1%"></div></div><span class="text-gray-400 text-sm w-10 text-right">1%</span></div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4 mt-6 pt-6 border-t border-border">
+                            <div class="p-4 bg-surfaceLighter rounded-xl border border-border/50">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-bold">A</div>
+                                        <div><p class="text-white text-sm font-medium">Alex M.</p><div class="flex text-accent text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></div>
+                                    </div>
+                                    <span class="text-gray-500 text-xs">2 weeks ago</span>
+                                </div>
+                                <p class="text-gray-400 text-sm leading-relaxed">Absolutely love this phone! The camera quality is incredible, and the titanium build feels premium. Battery easily lasts all day with heavy use. Best iPhone yet!</p>
+                            </div>
+                            <div class="p-4 bg-surfaceLighter rounded-xl border border-border/50">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center text-secondary text-sm font-bold">S</div>
+                                        <div><p class="text-white text-sm font-medium">Sarah K.</p><div class="flex text-accent text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div></div>
+                                    </div>
+                                    <span class="text-gray-500 text-xs">1 month ago</span>
+                                </div>
+                                <p class="text-gray-400 text-sm leading-relaxed">Great phone overall. The USB-C is finally here! Camera is amazing in low light. Only wish it came with a charger in the box.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        <section class="mb-12 fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-white mb-2">You May Also Like</h2>
+                <p class="text-gray-400">Complete your setup with these accessories</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="related-grid">
+                <!-- Rendered by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-darker border-t border-border mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-gray-500 text-sm">
+            <p>© 2026 PhoneShop. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let state = {
+            cart: [],
+            quantity: 1,
+            wishlist: [],
+            selectedColor: 'Natural Titanium',
+            selectedStorage: '256GB',
+            images: [
+                'https://placehold.co/600x600/121225/6366f1?text=iPhone+15+Pro+Max',
+                'https://placehold.co/600x600/121225/0ea5e9?text=Side+View',
+                'https://placehold.co/600x600/121225/f59e0b?text=Camera+Detail',
+                'https://placehold.co/600x600/121225/22c55e?text=Box+Contents'
+            ]
+        };
+
+        function initApp() {
+            loadCart();
+            updateCartCount();
+            renderRelatedProducts();
+        }
+
+        function loadCart() {
+            const saved = localStorage.getItem('phoneshop_cart');
+            if (saved) state.cart = JSON.parse(saved);
+        }
+
+        function saveCart() {
+            localStorage.setItem('phoneshop_cart', JSON.stringify(state.cart));
+        }
+
+        function updateCartCount() {
+            const count = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+            const badge = document.getElementById('cart-count');
+            badge.textContent = count;
+            badge.classList.toggle('hidden', count === 0);
+        }
+
+        function changeImage(idx) {
+            document.getElementById('main-image').src = state.images[idx];
+            document.querySelectorAll('.thumb-img').forEach((t, i) => t.classList.toggle('active', i === idx));
+        }
+
+        function selectColor(btn, color) {
+            state.selectedColor = color;
+            document.querySelectorAll('.color-option').forEach(b => {
+                b.classList.remove('active');
+                b.querySelector('span:last-child').classList.remove('text-white');
+                b.querySelector('span:last-child').classList.add('text-gray-400');
+            });
+            btn.classList.add('active');
+            btn.querySelector('span:last-child').classList.add('text-white');
+            btn.querySelector('span:last-child').classList.remove('text-gray-400');
+        }
+
+        function selectOption(btn, type) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => {
+                b.classList.remove('active', 'border-primary', 'bg-primary/10', 'text-white');
+                b.classList.add('border-border', 'bg-surfaceLight', 'text-gray-300');
+            });
+            btn.classList.add('active', 'border-primary', 'bg-primary/10', 'text-white');
+            btn.classList.remove('border-border', 'bg-surfaceLight', 'text-gray-300');
+            state.selectedStorage = btn.textContent.trim();
+        }
+
+        function updateQty(delta) {
+            state.quantity = Math.max(1, Math.min(10, state.quantity + delta));
+            document.getElementById('quantity').textContent = state.quantity;
+        }
+
+        function addToCart() {
+            const product = {
+                id: 1,
+                name: 'iPhone 15 Pro Max',
+                price: 1199.00,
+                color: state.selectedColor,
+                storage: state.selectedStorage,
+                quantity: state.quantity,
+                stock: 45,
+                image: state.images[0]
+            };
+
+            const existing = state.cart.find(i => i.id === product.id && i.color === product.color && i.storage === product.storage);
+            if (existing) {
+                if (existing.quantity + state.quantity > existing.stock) {
+                    showToast('Maximum stock reached', 'warning');
+                    return;
+                }
+                existing.quantity += state.quantity;
+                showToast(`Updated cart: ${existing.quantity} items`, 'success');
+            } else {
+                state.cart.push({ ...product });
+                showToast(`${state.quantity} item(s) added to cart`, 'success');
+            }
+
+            saveCart();
+            updateCartCount();
+            state.quantity = 1;
+            document.getElementById('quantity').textContent = '1';
+        }
+
+        function buyNow() {
+            addToCart();
+            setTimeout(() => {
+                window.location.href = 'cart.html';
+            }, 300);
+        }
+
+        function toggleWishlist(btn) {
+            const icon = btn.querySelector('i');
+            if (icon.classList.contains('far')) {
+                icon.classList.remove('far');
+                icon.classList.add('fas', 'text-red-400');
+                showToast('Added to wishlist', 'success');
+                state.wishlist.push(1);
+            } else {
+                icon.classList.remove('fas', 'text-red-400');
+                icon.classList.add('far');
+                showToast('Removed from wishlist', 'info');
+                state.wishlist = state.wishlist.filter(id => id !== 1);
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+        }
+
+        function showCart() {
+            window.location.href = 'cart.html';
+        }
+
+        function renderRelatedProducts() {
+            const related = [
+                { id: 2, name: 'Samsung Galaxy S24 Ultra', price: 1299.00, rating: 4.7, category: 'Smartphones' },
+                { id: 4, name: 'Sony WH-1000XM5', price: 349.00, rating: 4.9, category: 'Audio' },
+                { id: 6, name: 'MagSafe Armor Case', price: 49.00, rating: 4.5, category: 'Cases' },
+                { id: 7, name: '65W GaN Charger', price: 39.00, rating: 4.6, category: 'Accessories' }
+            ];
+
+            const grid = document.getElementById('related-grid');
+            grid.innerHTML = related.map(item => `
+                <div class="product-card bg-surface rounded-2xl border border-border overflow-hidden">
+                    <div class="aspect-square bg-surfaceLight flex items-center justify-center cursor-pointer" onclick="window.location.href='product.html'">
+                        <i class="fas fa-mobile-alt text-4xl text-gray-600"></i>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-gray-500 text-xs mb-1">${item.category}</p>
+                        <h3 class="text-white font-semibold mb-2 truncate cursor-pointer hover:text-primary transition" onclick="window.location.href='product.html'">${item.name}</h3>
+                        <div class="flex text-accent text-xs mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="${item.rating >= 4.7 ? 'fas fa-star' : 'fas fa-star-half-alt'}"></i><span class="text-gray-500 ml-1">${item.rating}</span></div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-white font-bold text-lg">$${item.price.toFixed(2)}</span>
+                            <button onclick="quickAdd(${item.id}, '${item.name}', ${item.price})" class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition">
+                                <i class="fas fa-plus text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function quickAdd(id, name, price) {
+            const existing = state.cart.find(i => i.id === id);
+            if (existing) {
+                existing.quantity += 1;
+                showToast('Quantity updated', 'success');
+            } else {
+                state.cart.push({ id, name, price, color: 'Default', storage: 'Default', quantity: 1, stock: 50, image: '' });
+                showToast(`${name} added to cart`, 'success');
+            }
+            saveCart();
+            updateCartCount();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = { success: 'bg-green-500/10 border-green-500/30 text-green-400', error: 'bg-red-500/10 border-red-500/30 text-red-400', warning: 'bg-amber-500/10 border-amber-500/30 text-amber-400', info: 'bg-primary/10 border-primary/30 text-primary' };
+            const icons = { success: 'fas fa-check-circle', error: 'fas fa-exclamation-circle', warning: 'fas fa-exclamation-triangle', info: 'fas fa-info-circle' };
+            const toast = document.createElement('div');
+            toast.className = `toast-enter flex items-center gap-3 px-5 py-3 rounded-xl border ${colors[type]} text-sm font-medium shadow-lg max-w-sm bg-surface backdrop-blur-xl`;
+            toast.innerHTML = `<i class="${icons[type]}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all 0.3s ease'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhoneShop - User Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        primaryHover: '#4f46e5',
+                        secondary: '#0ea5e9',
+                        accent: '#f59e0b',
+                        success: '#22c55e',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        dark: '#0a0a14',
+                        darker: '#05050c',
+                        surface: '#121225',
+                        surfaceLight: '#1a1a35',
+                        surfaceLighter: '#252545',
+                        border: '#2a2a50',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a14; color: #e2e8f0; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #121225; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
+        
+        .sidebar { transition: transform 0.3s ease; }
+        .sidebar-backdrop { background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); }
+        
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .modal-enter { animation: modalEnter 0.2s ease-out; }
+        @keyframes modalEnter { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .toast-enter { animation: toastEnter 0.3s ease-out; }
+        @keyframes toastEnter { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .pulse-glow { animation: pulseGlow 2s infinite; }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 5px rgba(99,102,241,0.3); } 50% { box-shadow: 0 0 20px rgba(99,102,241,0.6); } }
+        
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .stat-card { transition: all 0.3s ease; }
+        
+        .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); transition: all 0.3s ease; }
+        .btn-primary:hover { background: linear-gradient(135deg, #818cf8, #6366f1); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+        
+        .btn-secondary { background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); transition: all 0.3s ease; }
+        .btn-secondary:hover { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.4); }
+        
+        .input-field { background: #1a1a35; border: 1px solid #2a2a50; color: #e2e8f0; }
+        .input-field:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+        
+        .nav-item.active { background: rgba(99,102,241,0.15); border-left: 3px solid #6366f1; }
+        
+        .table-row:hover { background: rgba(26,26,53,0.6); }
+        
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .status-pending { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+        .status-processing { background: rgba(99,102,241,0.15); color: #6366f1; border: 1px solid rgba(99,102,241,0.3); }
+        .status-shipped { background: rgba(14,165,233,0.15); color: #0ea5e9; border: 1px solid rgba(14,165,233,0.3); }
+        .status-delivered { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+        .status-cancelled { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.mobile-open { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2"></div>
+
+    <div class="flex h-screen">
+        <div id="sidebar-backdrop" class="fixed inset-0 z-40 sidebar-backdrop hidden md:hidden" onclick="toggleMobileSidebar()"></div>
+
+        <aside id="sidebar" class="fixed md:sticky top-0 left-0 h-screen w-64 bg-darker border-r border-border z-50 flex flex-col">
+            <div class="flex items-center gap-3 px-6 h-16 border-b border-border">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-mobile-alt text-white"></i>
+                </div>
+                <span class="text-lg font-bold" style="background: linear-gradient(135deg, #6366f1, #0ea5e9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">My Account</span>
+                <button onclick="toggleMobileSidebar()" class="md:hidden ml-auto text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="px-4 py-4 border-b border-border">
+                <div class="flex items-center gap-3 px-2">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white font-bold flex-shrink-0" id="user-avatar">J</div>
+                    <div class="min-w-0">
+                        <p class="text-white text-sm font-medium truncate" id="user-name">John Doe</p>
+                        <p class="text-gray-500 text-xs truncate" id="user-email">john@example.com</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-4 px-2">
+                <div class="space-y-1">
+                    <button onclick="navigateTo('overview')" id="nav-overview" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-surface transition text-sm font-medium active">
+                        <i class="fas fa-chart-pie w-5 text-center"></i><span>Overview</span>
+                    </button>
+                    <button onclick="navigateTo('orders')" id="nav-orders" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-surface transition text-sm font-medium">
+                        <i class="fas fa-shopping-bag w-5 text-center"></i><span>My Orders</span>
+                    </button>
+                    <button onclick="navigateTo('wishlist')" id="nav-wishlist" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-surface transition text-sm font-medium">
+                        <i class="fas fa-heart w-5 text-center"></i><span>Wishlist</span>
+                    </button>
+                    <button onclick="navigateTo('addresses')" id="nav-addresses" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-surface transition text-sm font-medium">
+                        <i class="fas fa-map-marker-alt w-5 text-center"></i><span>Addresses</span>
+                    </button>
+                    <button onclick="navigateTo('settings')" id="nav-settings" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-surface transition text-sm font-medium">
+                        <i class="fas fa-cog w-5 text-center"></i><span>Settings</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="border-t border-border p-4">
+                <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-400/10 transition text-sm font-medium">
+                    <i class="fas fa-sign-out-alt w-5 text-center"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0 bg-dark">
+            <header class="sticky top-0 z-30 h-16 bg-darker/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 lg:px-8">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleMobileSidebar()" class="md:hidden p-2 rounded-lg hover:bg-surface text-gray-400">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="page-title" class="text-xl font-bold text-white">Overview</h1>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="showCart()" class="relative p-2 rounded-lg hover:bg-surface text-gray-400 hover:text-white transition">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-primary text-white text-xs rounded-full flex items-center justify-center font-bold" id="cart-badge">0</span>
+                    </button>
+                    <a href="index.html" target="_blank" class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg btn-secondary text-sm text-white">
+                        <i class="fas fa-store text-xs"></i><span>Browse Store</span>
+                    </a>
+                </div>
+            </header>
+
+            <main id="main-content" class="flex-1 overflow-y-auto p-4 lg:p-8">
+                <!-- Rendered dynamically -->
+            </main>
+        </div>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div id="order-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4" onclick="closeModal('order', event)">
+        <div class="bg-darker rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto modal-enter border border-border" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between p-6 border-b border-border">
+                <h2 class="text-xl font-bold text-white">Order Details</h2>
+                <button onclick="hideModal('order')" class="p-2 rounded-lg hover:bg-surface text-gray-400"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="order-detail-content" class="p-6"></div>
+        </div>
+    </div>
+
+    <!-- Address Modal -->
+    <div id="address-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4" onclick="closeModal('address', event)">
+        <div class="bg-darker rounded-2xl max-w-md w-full modal-enter border border-border" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between p-6 border-b border-border">
+                <h2 id="address-modal-title" class="text-xl font-bold text-white">Add Address</h2>
+                <button onclick="hideModal('address')" class="p-2 rounded-lg hover:bg-surface text-gray-400"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="handleSaveAddress(event)" class="p-6 space-y-4">
+                <input type="hidden" id="address-id">
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-1.5">Full Name</label>
+                    <input id="address-name" type="text" required class="input-field w-full rounded-xl py-2.5 px-4 text-sm" placeholder="John Doe">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-1.5">Street Address</label>
+                    <input id="address-street" type="text" required class="input-field w-full rounded-xl py-2.5 px-4 text-sm" placeholder="123 Main St">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1.5">City</label>
+                        <input id="address-city" type="text" required class="input-field w-full rounded-xl py-2.5 px-4 text-sm" placeholder="New York">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1.5">ZIP Code</label>
+                        <input id="address-zip" type="text" required class="input-field w-full rounded-xl py-2.5 px-4 text-sm" placeholder="10001">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-1.5">Country</label>
+                    <input id="address-country" type="text" required class="input-field w-full rounded-xl py-2.5 px-4 text-sm" placeholder="United States">
+                </div>
+                <div class="flex items-center gap-3">
+                    <input id="address-default" type="checkbox" class="rounded bg-surface border-border text-primary focus:ring-primary">
+                    <label class="text-sm text-gray-400">Set as default address</label>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="flex-1 btn-primary py-3 rounded-xl font-semibold text-white text-sm"><i class="fas fa-save mr-2"></i>Save Address</button>
+                    <button type="button" onclick="hideModal('address')" class="btn-secondary px-6 py-3 rounded-xl font-medium text-white text-sm">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            currentPage: 'overview',
+            sidebarOpen: false,
+            user: { id: 1, name: 'John Doe', email: 'john@example.com', avatar: 'J' },
+            cart: [{ id: 1, name: 'iPhone 15 Pro Max', price: 1199, qty: 1, image: '' }, { id: 2, name: 'AirPods Pro 2', price: 249, qty: 1, image: '' }],
+            orders: [
+                { id: 'ORD-1001', date: '2024-05-20', items: [{ name: 'iPhone 15 Pro Max', qty: 1, price: 1199 }, { name: 'MagSafe Case', qty: 1, price: 49 }], total: 1248, status: 'delivered', tracking: 'TRK-992847201' },
+                { id: 'ORD-1002', date: '2024-05-22', items: [{ name: 'Sony WH-1000XM5', qty: 1, price: 349 }], total: 349, status: 'shipped', tracking: 'TRK-883726102' },
+                { id: 'ORD-1003', date: '2024-05-25', items: [{ name: 'Samsung Galaxy S24 Ultra', qty: 1, price: 1299 }, { name: 'GaN Charger', qty: 2, price: 39 }], total: 1377, status: 'processing', tracking: '' },
+                { id: 'ORD-1004', date: '2024-05-26', items: [{ name: 'Apple Watch Ultra 2', qty: 1, price: 799 }], total: 799, status: 'pending', tracking: '' }
+            ],
+            wishlist: [
+                { id: 101, name: 'Google Pixel 8 Pro', price: 999, category: 'Smartphones', image: '' },
+                { id: 102, name: 'Samsung Galaxy Buds Pro', price: 199, category: 'Audio', image: '' },
+                { id: 103, name: 'DJI OM 6 Gimbal', price: 129, category: 'Accessories', image: '' }
+            ],
+            addresses: [
+                { id: 1, name: 'John Doe', street: '123 Tech Avenue, Apt 4B', city: 'San Francisco', zip: '94102', country: 'USA', default: true },
+                { id: 2, name: 'John Doe', street: '456 Innovation Drive', city: 'Austin', zip: '73301', country: 'USA', default: false }
+            ],
+            notifications: [
+                { id: 1, type: 'success', message: 'Order ORD-1001 delivered successfully', date: '2024-05-20' },
+                { id: 2, type: 'info', message: 'Order ORD-1002 has been shipped', date: '2024-05-22' },
+                { id: 3, type: 'warning', message: 'Apple Watch Ultra 2 is low in stock', date: '2024-05-18' }
+            ]
+        };
+
+        function initApp() {
+            navigateTo('overview');
+        }
+
+        function navigateTo(page) {
+            state.currentPage = page;
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const navEl = document.getElementById(`nav-${page}`);
+            if (navEl) navEl.classList.add('active');
+
+            const titles = { overview: 'Dashboard Overview', orders: 'My Orders', wishlist: 'My Wishlist', addresses: 'Saved Addresses', settings: 'Account Settings' };
+            document.getElementById('page-title').textContent = titles[page] || 'Dashboard';
+
+            const main = document.getElementById('main-content');
+            main.innerHTML = '';
+            main.classList.remove('fade-in');
+            void main.offsetWidth;
+            main.classList.add('fade-in');
+
+            switch(page) {
+                case 'overview': renderOverview(main); break;
+                case 'orders': renderOrders(main); break;
+                case 'wishlist': renderWishlist(main); break;
+                case 'addresses': renderAddresses(main); break;
+                case 'settings': renderSettings(main); break;
+            }
+            if (window.innerWidth < 768) toggleMobileSidebar();
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            state.sidebarOpen = !state.sidebarOpen;
+            state.sidebarOpen ? (sidebar.classList.add('mobile-open'), backdrop.classList.remove('hidden')) : (sidebar.classList.remove('mobile-open'), backdrop.classList.add('hidden'));
+        }
+
+        function renderOverview(container) {
+            const cartTotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const recentOrders = state.orders.slice(0, 3);
+            
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Stats -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="stat-card bg-surface rounded-2xl p-6 border border-border">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"><i class="fas fa-shopping-bag text-primary text-xl"></i></div>
+                                <span class="text-green-400 text-sm font-medium"><i class="fas fa-arrow-up mr-1"></i>3</span>
+                            </div>
+                            <h3 class="text-gray-400 text-sm font-medium mb-1">Active Orders</h3>
+                            <p class="text-white text-2xl font-bold">${state.orders.filter(o => o.status !== 'delivered' && o.status !== 'cancelled').length}</p>
+                        </div>
+                        <div class="stat-card bg-surface rounded-2xl p-6 border border-border">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center"><i class="fas fa-heart text-secondary text-xl"></i></div>
+                            </div>
+                            <h3 class="text-gray-400 text-sm font-medium mb-1">Wishlist Items</h3>
+                            <p class="text-white text-2xl font-bold">${state.wishlist.length}</p>
+                        </div>
+                        <div class="stat-card bg-surface rounded-2xl p-6 border border-border">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center"><i class="fas fa-cart-shopping text-accent text-xl"></i></div>
+                            </div>
+                            <h3 class="text-gray-400 text-sm font-medium mb-1">Cart Total</h3>
+                            <p class="text-white text-2xl font-bold">$${cartTotal.toFixed(2)}</p>
+                        </div>
+                        <div class="stat-card bg-surface rounded-2xl p-6 border border-border">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center"><i class="fas fa-check-circle text-success text-xl"></i></div>
+                            </div>
+                            <h3 class="text-gray-400 text-sm font-medium mb-1">Delivered Orders</h3>
+                            <p class="text-white text-2xl font-bold">${state.orders.filter(o => o.status === 'delivered').length}</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders & Notifications -->
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <div class="bg-surface rounded-2xl border border-border overflow-hidden">
+                            <div class="flex items-center justify-between p-6 border-b border-border">
+                                <h3 class="text-white font-semibold">Recent Orders</h3>
+                                <button onclick="navigateTo('orders')" class="text-primary text-sm hover:underline">View All</button>
+                            </div>
+                            <div class="divide-y divide-border/50">
+                                ${recentOrders.map(order => `
+                                    <div class="p-4 hover:bg-surfaceLight/50 transition cursor-pointer" onclick="showOrderDetail('${order.id}')">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-primary text-sm font-medium">#${order.id}</span>
+                                            <span class="status-badge status-${order.status}">${order.status}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-gray-400 text-sm">${order.items.length} item(s) • ${order.date}</span>
+                                            <span class="text-white font-medium">$${order.total.toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="bg-surface rounded-2xl border border-border overflow-hidden">
+                            <div class="p-6 border-b border-border">
+                                <h3 class="text-white font-semibold">Notifications</h3>
+                            </div>
+                            <div class="divide-y divide-border/50">
+                                ${state.notifications.map(notif => `
+                                    <div class="p-4 hover:bg-surfaceLight/50 transition">
+                                        <div class="flex items-start gap-3">
+                                            <div class="w-8 h-8 rounded-lg ${notif.type === 'success' ? 'bg-green-500/10 text-green-400' : notif.type === 'warning' ? 'bg-amber-500/10 text-amber-400' : 'bg-primary/10 text-primary'} flex items-center justify-center flex-shrink-0">
+                                                <i class="fas fa-${notif.type === 'success' ? 'check-circle' : notif.type === 'warning' ? 'exclamation-triangle' : 'info-circle'} text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-white text-sm">${notif.message}</p>
+                                                <p class="text-gray-500 text-xs mt-1">${notif.date}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-surface rounded-2xl border border-border p-6">
+                        <h3 class="text-white font-semibold mb-4">Quick Actions</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <button onclick="navigateTo('orders')" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-surfaceLight border border-border hover:border-primary/30 transition">
+                                <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary"><i class="fas fa-truck"></i></div>
+                                <span class="text-white text-sm font-medium">Track Orders</span>
+                            </button>
+                            <button onclick="navigateTo('wishlist')" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-surfaceLight border border-border hover:border-primary/30 transition">
+                                <div class="w-10 h-10 rounded-lg bg-pink-500/10 flex items-center justify-center text-pink-400"><i class="fas fa-heart"></i></div>
+                                <span class="text-white text-sm font-medium">My Wishlist</span>
+                            </button>
+                            <button onclick="navigateTo('addresses')" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-surfaceLight border border-border hover:border-primary/30 transition">
+                                <div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary"><i class="fas fa-map-marker-alt"></i></div>
+                                <span class="text-white text-sm font-medium">Addresses</span>
+                            </button>
+                            <button onclick="navigateTo('settings')" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-surfaceLight border border-border hover:border-primary/30 transition">
+                                <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center text-accent"><i class="fas fa-cog"></i></div>
+                                <span class="text-white text-sm font-medium">Settings</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderOrders(container) {
+            container.innerHTML = `
+                <div class="bg-surface rounded-2xl border border-border overflow-hidden">
+                    <div class="flex items-center justify-between p-6 border-b border-border">
+                        <h3 class="text-white font-semibold">Order History (${state.orders.length})</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-border">
+                                    <th class="text-left py-4 px-6 text-gray-400 text-sm font-medium">Order ID</th>
+                                    <th class="text-left py-4 px-6 text-gray-400 text-sm font-medium hidden sm:table-cell">Date</th>
+                                    <th class="text-left py-4 px-6 text-gray-400 text-sm font-medium hidden md:table-cell">Items</th>
+                                    <th class="text-left py-4 px-6 text-gray-400 text-sm font-medium">Status</th>
+                                    <th class="text-left py-4 px-6 text-gray-400 text-sm font-medium">Total</th>
+                                    <th class="text-right py-4 px-6 text-gray-400 text-sm font-medium">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.orders.map(order => `
+                                    <tr class="table-row border-b border-border/50">
+                                        <td class="py-4 px-6 text-primary text-sm font-medium">#${order.id}</td>
+                                        <td class="py-4 px-6 text-gray-300 text-sm hidden sm:table-cell">${order.date}</td>
+                                        <td class="py-4 px-6 text-gray-400 text-sm hidden md:table-cell">${order.items.length} item(s)</td>
+                                        <td class="py-4 px-6"><span class="status-badge status-${order.status}">${order.status}</span></td>
+                                        <td class="py-4 px-6 text-white font-medium">$${order.total.toFixed(2)}</td>
+                                        <td class="py-4 px-6 text-right">
+                                            <button onclick="showOrderDetail('${order.id}')" class="text-primary text-sm hover:underline">View Details</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showOrderDetail(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+            document.getElementById('order-detail-content').innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-gray-400 text-sm">Order ID</p><p class="text-white text-xl font-bold">#${order.id}</p></div>
+                        <span class="status-badge status-${order.status} text-base px-4 py-2">${order.status}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-surfaceLight rounded-xl p-4"><p class="text-gray-400 text-sm mb-1">Date</p><p class="text-white font-medium">${order.date}</p></div>
+                        ${order.tracking ? `<div class="bg-surfaceLight rounded-xl p-4"><p class="text-gray-400 text-sm mb-1">Tracking</p><p class="text-white font-medium">${order.tracking}</p></div>` : ''}
+                    </div>
+                    <div><h4 class="text-white font-semibold mb-3">Items</h4>
+                        <div class="space-y-3">${order.items.map(item => `
+                            <div class="flex items-center justify-between bg-surfaceLight rounded-xl p-4">
+                                <div><p class="text-white text-sm font-medium">${item.name}</p><p class="text-gray-400 text-xs">Qty: ${item.qty}</p></div>
+                                <span class="text-white font-medium">$${(item.price * item.qty).toFixed(2)}</span>
+                            </div>`).join('')}</div>
+                    </div>
+                    <div class="bg-surfaceLight rounded-xl p-4 border border-border">
+                        <div class="flex justify-between text-gray-400 mb-2"><span>Subtotal</span><span>$${order.total.toFixed(2)}</span></div>
+                        <div class="flex justify-between text-gray-400 mb-2"><span>Shipping</span><span class="text-green-400">Free</span></div>
+                        <div class="flex justify-between pt-2 border-t border-border text-white"><span class="font-semibold">Total</span><span class="text-xl font-bold">$${order.total.toFixed(2)}</span></div>
+                    </div>
+                    ${order.status === 'delivered' ? `
+                        <button onclick="showToast('Thank you for your feedback!', 'success')" class="w-full btn-primary py-3 rounded-xl font-semibold text-white text-sm"><i class="fas fa-star mr-2"></i>Leave a Review</button>
+                    ` : order.status === 'pending' ? `
+                        <button onclick="cancelOrder('${order.id}')" class="w-full bg-danger/10 border border-danger/30 text-danger py-3 rounded-xl font-semibold text-sm hover:bg-danger/20"><i class="fas fa-times mr-2"></i>Cancel Order</button>
+                    ` : ''}
+                </div>
+            `;
+            showModal('order');
+        }
+
+        function cancelOrder(orderId) {
+            if (confirm('Are you sure you want to cancel this order?')) {
+                const order = state.orders.find(o => o.id === orderId);
+                if (order) order.status = 'cancelled';
+                hideModal('order');
+                showToast('Order cancelled successfully', 'info');
+                navigateTo('orders');
+            }
+        }
+
+        function renderWishlist(container) {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${state.wishlist.map(item => `
+                        <div class="bg-surface rounded-2xl border border-border overflow-hidden hover:border-primary/30 transition">
+                            <div class="aspect-video bg-surfaceLight flex items-center justify-center">
+                                <i class="fas fa-mobile-alt text-4xl text-gray-600"></i>
+                            </div>
+                            <div class="p-5">
+                                <p class="text-gray-400 text-xs mb-1">${item.category}</p>
+                                <h3 class="text-white font-semibold mb-2">${item.name}</h3>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white text-lg font-bold">$${item.price.toFixed(2)}</span>
+                                    <div class="flex gap-2">
+                                        <button onclick="addToCart(${item.id})" class="btn-primary px-4 py-2 rounded-lg text-sm text-white"><i class="fas fa-cart-plus"></i></button>
+                                        <button onclick="removeFromWishlist(${item.id})" class="bg-danger/10 border border-danger/30 text-danger px-3 py-2 rounded-lg hover:bg-danger/20"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                ${state.wishlist.length === 0 ? '<div class="text-center py-16"><i class="fas fa-heart text-4xl text-gray-600 mb-4"></i><h3 class="text-white font-semibold">Your wishlist is empty</h3></div>' : ''}
+            `;
+        }
+
+        function addToCart(itemId) {
+            const item = state.wishlist.find(i => i.id === itemId);
+            if (item) {
+                state.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1, image: '' });
+                showToast(`${item.name} added to cart`, 'success');
+                updateCartBadge();
+            }
+        }
+
+        function removeFromWishlist(itemId) {
+            state.wishlist = state.wishlist.filter(i => i.id !== itemId);
+            showToast('Removed from wishlist', 'info');
+            navigateTo('wishlist');
+        }
+
+        function renderAddresses(container) {
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-semibold text-white">Saved Addresses</h2>
+                    <button onclick="openAddressModal()" class="btn-primary px-4 py-2 rounded-xl text-sm text-white"><i class="fas fa-plus mr-2"></i>Add New</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    ${state.addresses.map(addr => `
+                        <div class="bg-surface rounded-2xl border border-border p-6 relative hover:border-primary/30 transition">
+                            ${addr.default ? '<div class="absolute top-4 right-4 bg-primary/20 text-primary text-xs font-bold px-3 py-1 rounded-lg">Default</div>' : ''}
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary"><i class="fas fa-user"></i></div>
+                                <div><p class="text-white font-medium">${addr.name}</p><p class="text-gray-400 text-sm">${addr.city}, ${addr.country}</p></div>
+                            </div>
+                            <p class="text-gray-300 text-sm">${addr.street}</p>
+                            <p class="text-gray-400 text-sm">${addr.city}, ${addr.zip}</p>
+                            <div class="flex gap-2 mt-4 pt-4 border-t border-border">
+                                <button onclick="editAddress(${addr.id})" class="text-primary text-sm hover:underline">Edit</button>
+                                ${!addr.default ? `<button onclick="setDefaultAddress(${addr.id})" class="text-secondary text-sm hover:underline">Set Default</button>` : ''}
+                                ${state.addresses.length > 1 ? `<button onclick="deleteAddress(${addr.id})" class="text-danger text-sm hover:underline">Delete</button>` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function openAddressModal(id = null) {
+            document.getElementById('address-modal-title').textContent = id ? 'Edit Address' : 'Add Address';
+            document.getElementById('address-id').value = id || '';
+            if (id) {
+                const addr = state.addresses.find(a => a.id === id);
+                document.getElementById('address-name').value = addr.name;
+                document.getElementById('address-street').value = addr.street;
+                document.getElementById('address-city').value = addr.city;
+                document.getElementById('address-zip').value = addr.zip;
+                document.getElementById('address-country').value = addr.country;
+                document.getElementById('address-default').checked = addr.default;
+            } else {
+                document.getElementById('address-name').value = '';
+                document.getElementById('address-street').value = '';
+                document.getElementById('address-city').value = '';
+                document.getElementById('address-zip').value = '';
+                document.getElementById('address-country').value = '';
+                document.getElementById('address-default').checked = false;
+            }
+            showModal('address');
+        }
+
+        function handleSaveAddress(e) {
+            e.preventDefault();
+            const id = document.getElementById('address-id').value;
+            const isDefault = document.getElementById('address-default').checked;
+            const newAddr = {
+                id: id ? parseInt(id) : Date.now(),
+                name: document.getElementById('address-name').value,
+                street: document.getElementById('address-street').value,
+                city: document.getElementById('address-city').value,
+                zip: document.getElementById('address-zip').value,
+                country: document.getElementById('address-country').value,
+                default: isDefault
+            };
+
+            if (isDefault) state.addresses.forEach(a => a.default = false);
+
+            if (id) {
+                const idx = state.addresses.findIndex(a => a.id === parseInt(id));
+                if (idx !== -1) state.addresses[idx] = newAddr;
+                showToast('Address updated', 'success');
+            } else {
+                state.addresses.push(newAddr);
+                showToast('Address added', 'success');
+            }
+            hideModal('address');
+            navigateTo('addresses');
+        }
+
+        function editAddress(id) { openAddressModal(id); }
+        function deleteAddress(id) { state.addresses = state.addresses.filter(a => a.id !== id); navigateTo('addresses'); showToast('Address deleted', 'info'); }
+        function setDefaultAddress(id) { state.addresses.forEach(a => a.default = false); const addr = state.addresses.find(a => a.id === id); if (addr) addr.default = true; navigateTo('addresses'); showToast('Default address updated', 'success'); }
+
+        function renderSettings(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="bg-surface rounded-2xl border border-border p-6">
+                        <h3 class="text-white font-semibold mb-4">Profile Information</h3>
+                        <div class="flex items-center gap-6 mb-6">
+                            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-2xl font-bold">${state.user.avatar}</div>
+                            <button onclick="showToast('Profile photo updated', 'success')" class="btn-secondary px-4 py-2 rounded-lg text-sm text-white">Change Photo</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block text-sm font-medium text-gray-400 mb-1.5">Full Name</label><input type="text" value="${state.user.name}" class="input-field w-full rounded-xl py-2.5 px-4 text-sm"></div>
+                            <div><label class="block text-sm font-medium text-gray-400 mb-1.5">Email</label><input type="email" value="${state.user.email}" class="input-field w-full rounded-xl py-2.5 px-4 text-sm"></div>
+                            <div><label class="block text-sm font-medium text-gray-400 mb-1.5">Phone</label><input type="tel" value="+1 (555) 123-4567" class="input-field w-full rounded-xl py-2.5 px-4 text-sm"></div>
+                        </div>
+                        <div class="flex justify-end mt-6"><button onclick="showToast('Profile updated', 'success')" class="btn-primary px-6 py-2.5 rounded-xl text-sm text-white">Save Changes</button></div>
+                    </div>
+
+                    <div class="bg-surface rounded-2xl border border-border p-6">
+                        <h3 class="text-white font-semibold mb-4">Change Password</h3>
+                        <div class="space-y-4 max-w-md">
+                            <div><label class="block text-sm font-medium text-gray-400 mb-1.5">Current Password</label><input type="password" class="input-field w-full rounded-xl py-2.5 px-4 text-sm"></div>
+                            <div><label class="block text-sm font-medium text-gray-400 mb-1.5">New Password</label><input type="password" class="input-field w-full rounded-xl py-2.5 px-4 text-sm"></div>
+                            <div><label class="block text-sm font-medium text-gray-400 mb-1.5">Confirm Password</label><input type="password" class="input-field w-full rounded-xl py-2.5 px-4 text-sm"></div>
+                        </div>
+                        <div class="flex justify-end mt-6"><button onclick="showToast('Password changed', 'success')" class="btn-primary px-6 py-2.5 rounded-xl text-sm text-white">Update Password</button></div>
+                    </div>
+
+                    <div class="bg-surface rounded-2xl border border-border p-6">
+                        <h3 class="text-white font-semibold mb-4">Preferences</h3>
+                        <div class="space-y-4 max-w-md">
+                            <div class="flex items-center justify-between p-4 bg-surfaceLight rounded-xl border border-border"><div><p class="text-white text-sm font-medium">Email Notifications</p><p class="text-gray-400 text-xs mt-1">Receive order updates via email</p></div><label class="relative inline-flex cursor-pointer"><input type="checkbox" checked class="sr-only peer"><div class="w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-primary"></div></label></div>
+                            <div class="flex items-center justify-between p-4 bg-surfaceLight rounded-xl border border-border"><div><p class="text-white text-sm font-medium">Promotional Emails</p><p class="text-gray-400 text-xs mt-1">Receive deals and offers</p></div><label class="relative inline-flex cursor-pointer"><input type="checkbox" class="sr-only peer"><div class="w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-primary"></div></label></div>
+                        </div>
+                        <div class="flex justify-end mt-6"><button onclick="showToast('Preferences saved', 'success')" class="btn-primary px-6 py-2.5 rounded-xl text-sm text-white">Save Preferences</button></div>
+                    </div>
+
+                    <div class="bg-danger/5 border border-danger/20 rounded-2xl p-6">
+                        <h3 class="text-danger font-semibold mb-2">Danger Zone</h3>
+                        <p class="text-gray-400 text-sm mb-4">Once you delete your account, there is no going back.</p>
+                        <button onclick="showToast('Account deletion is not available in demo mode', 'warning')" class="bg-danger/10 border border-danger/30 text-danger px-4 py-2 rounded-xl text-sm">Delete Account</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showCart() { showToast('Cart sidebar would open here', 'info'); }
+        function handleLogout() { window.location.href = 'index.html'; }
+
+        function showModal(type) { document.getElementById(`${type}-modal`).classList.remove('hidden'); document.getElementById(`${type}-modal`).classList.add('flex'); }
+        function hideModal(type) { document.getElementById(`${type}-modal`).classList.add('hidden'); document.getElementById(`${type}-modal`).classList.remove('flex'); }
+        function closeModal(type, e) { if (e && e.target !== e.currentTarget) return; hideModal(type); }
+
+        function updateCartBadge() { document.getElementById('cart-badge').textContent = state.cart.length; }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = { success: 'bg-green-500/10 border-green-500/30 text-green-400', error: 'bg-red-500/10 border-red-500/30 text-red-400', warning: 'bg-amber-500/10 border-amber-500/30 text-amber-400', info: 'bg-primary/10 border-primary/30 text-primary' };
+            const icons = { success: 'fas fa-check-circle', error: 'fas fa-exclamation-circle', warning: 'fas fa-exclamation-triangle', info: 'fas fa-info-circle' };
+            const toast = document.createElement('div');
+            toast.className = `toast-enter flex items-center gap-3 px-5 py-3 rounded-xl border ${colors[type]} text-sm font-medium shadow-lg max-w-sm bg-surface backdrop-blur-xl`;
+            toast.innerHTML = `<i class="${icons[type]}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all 0.3s ease'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { initApp(); updateCartBadge(); });
+    </script>
+</body>
+</html>
+

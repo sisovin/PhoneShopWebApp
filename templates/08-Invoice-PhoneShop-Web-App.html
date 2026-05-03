@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhoneShop - Invoice #ORD-2024-8472</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        primaryHover: '#4f46e5',
+                        secondary: '#0ea5e9',
+                        accent: '#f59e0b',
+                        success: '#22c55e',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        dark: '#0a0a14',
+                        darker: '#05050c',
+                        surface: '#121225',
+                        surfaceLight: '#1a1a35',
+                        surfaceLighter: '#252545',
+                        border: '#2a2a50',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a14; color: #e2e8f0; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #121225; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); transition: all 0.3s ease; }
+        .btn-primary:hover { background: linear-gradient(135deg, #818cf8, #6366f1); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+        
+        .btn-secondary { background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); transition: all 0.3s ease; }
+        .btn-secondary:hover { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.4); }
+        
+        .toast-enter { animation: toastEnter 0.3s ease-out; }
+        @keyframes toastEnter { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-paid { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #22c55e; }
+        .status-pending { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; }
+        
+        @media print {
+            body { background: white; color: #1a1a1a; }
+            header, footer, .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .bg-darker, .bg-dark, .bg-surface { background: white !important; color: #1a1a1a !important; }
+            .border-border, .border-b, .border-t { border-color: #e5e7eb !important; }
+            .text-white { color: #1a1a1a !important; }
+            .text-gray-400, .text-gray-500 { color: #6b7280 !important; }
+        }
+
+        @media screen {
+            .print-only { display: none !important; }
+        }
+    </style>
+</head>
+<body class="overflow-y-auto">
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 no-print"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-darker/90 backdrop-blur-xl border-b border-border no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-white"></i>
+                    </div>
+                    <span class="text-lg font-bold" style="background: linear-gradient(135deg, #6366f1, #0ea5e9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">PhoneShop</span>
+                </a>
+                <div class="flex items-center gap-4">
+                    <a href="dashboard.html" class="text-sm font-medium text-gray-400 hover:text-primary transition flex items-center gap-2 hidden sm:flex">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <button class="relative p-2 rounded-lg hover:bg-surface text-gray-400 hover:text-white transition">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-primary text-white text-xs rounded-full flex items-center justify-center font-bold">0</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-sm font-bold">J</div>
+                        <span class="text-sm font-medium text-gray-300 hidden sm:block">John Doe</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in no-print">
+        <nav class="flex items-center gap-2 text-sm text-gray-500 mb-8 flex-wrap">
+            <a href="index.html" class="hover:text-primary transition">Home</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <a href="dashboard.html" class="hover:text-primary transition">Dashboard</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <a href="orders.html" class="hover:text-primary transition">Orders</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <span class="text-white">Invoice</span>
+        </nav>
+
+        <div id="invoice-container">
+            <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Print Header (only visible when printing) -->
+        <div class="print-only p-8 border-b border-gray-300 mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">PhoneShop</h1>
+                    <p class="text-gray-600 mt-1">Premium Phones & Accessories</p>
+                </div>
+                <div class="text-right">
+                    <h2 class="text-xl font-bold text-primary">INVOICE</h2>
+                    <p class="text-gray-600 mt-1">Date: May 30, 2026</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-darker border-t border-border mt-16 py-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-500 text-sm">© 2026 PhoneShop. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const invoiceData = {
+            id: 'ORD-2024-8472',
+            date: 'May 30, 2026',
+            dueDate: 'June 15, 2026',
+            status: 'paid',
+            paymentMethod: 'Visa ending in 4242',
+            transactionId: 'txn_9f8g7h6j5k4l3m2n1o',
+            customer: {
+                name: 'John Doe',
+                email: 'john.doe@example.com',
+                phone: '+1 (555) 123-4567',
+                company: 'Individual'
+            },
+            shipping: {
+                name: 'John Doe',
+                street: '123 Tech Avenue',
+                city: 'San Francisco',
+                state: 'CA',
+                zip: '94102',
+                country: 'USA'
+            },
+            billing: {
+                name: 'John Doe',
+                street: '123 Tech Avenue',
+                city: 'San Francisco',
+                state: 'CA',
+                zip: '94102',
+                country: 'USA'
+            },
+            items: [
+                { id: 1, name: 'iPhone 15 Pro Max', variant: 'Natural Titanium, 256GB', qty: 1, price: 1199.00, total: 1199.00 },
+                { id: 4, name: 'Sony WH-1000XM5', variant: 'Black', qty: 1, price: 349.00, total: 349.00 },
+                { id: 7, name: '65W GaN Charger', variant: 'White', qty: 2, price: 39.00, total: 78.00 }
+            ],
+            subtotal: 1626.00,
+            discount: 162.60,
+            shippingCost: 0,
+            tax: 117.07,
+            total: 1580.47,
+            promoCode: 'SAVE10'
+        };
+
+        function initApp() {
+            renderInvoice();
+        }
+
+        function renderInvoice() {
+            const container = document.getElementById('invoice-container');
+            
+            container.innerHTML = `
+                <div class="bg-surface rounded-2xl border border-border overflow-hidden">
+                    <!-- Invoice Header -->
+                    <div class="p-6 sm:p-8 border-b border-border bg-surfaceLight">
+                        <div class="flex flex-col sm:flex-row justify-between items-start gap-6">
+                            <div>
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                                        <i class="fas fa-mobile-alt text-white"></i>
+                                    </div>
+                                    <h1 class="text-xl sm:text-2xl font-bold text-white">Invoice</h1>
+                                </div>
+                                <p class="text-gray-400">Order <span class="text-primary font-mono">#${invoiceData.id}</span></p>
+                                <p class="text-gray-500 text-sm mt-1">Generated on ${invoiceData.date}</p>
+                            </div>
+                            <div class="flex flex-col items-start sm:items-end gap-3">
+                                <span class="status-badge status-${invoiceData.status}">${invoiceData.status === 'paid' ? '<i class="fas fa-check-circle mr-1"></i> Paid' : '<i class="fas fa-clock mr-1"></i> Pending'}</span>
+                                <p class="text-gray-400 text-sm text-right">Amount Due: <span class="text-white font-bold">$${invoiceData.total.toFixed(2)}</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer & Shipping Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 sm:p-8 border-b border-border">
+                        <div>
+                            <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Billed To</h3>
+                            <p class="text-white font-semibold">${invoiceData.customer.name}</p>
+                            <p class="text-gray-400 text-sm">${invoiceData.customer.email}</p>
+                            <p class="text-gray-400 text-sm">${invoiceData.customer.phone}</p>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Ship To</h3>
+                            <p class="text-white font-semibold">${invoiceData.shipping.name}</p>
+                            <p class="text-gray-400 text-sm">${invoiceData.shipping.street}</p>
+                            <p class="text-gray-400 text-sm">${invoiceData.shipping.city}, ${invoiceData.shipping.state} ${invoiceData.shipping.zip}</p>
+                            <p class="text-gray-400 text-sm">${invoiceData.shipping.country}</p>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Payment Method</h3>
+                                <p class="text-white"><i class="fab fa-cc-visa text-lg mr-2 text-gray-400"></i> ${invoiceData.paymentMethod}</p>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Transaction ID</h3>
+                                <p class="text-gray-300 font-mono text-sm">${invoiceData.transactionId}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Items Table -->
+                    <div class="p-6 sm:p-8 border-b border-border overflow-x-auto">
+                        <h3 class="text-lg font-semibold text-white mb-4">Items</h3>
+                        <table class="w-full min-w-[600px]">
+                            <thead>
+                                <tr class="border-b border-border">
+                                    <th class="text-left py-3 text-gray-400 text-sm font-medium">Product</th>
+                                    <th class="text-left py-3 text-gray-400 text-sm font-medium hidden sm:table-cell">Variant</th>
+                                    <th class="text-center py-3 text-gray-400 text-sm font-medium">Qty</th>
+                                    <th class="text-right py-3 text-gray-400 text-sm font-medium">Price</th>
+                                    <th class="text-right py-3 text-gray-400 text-sm font-medium">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${invoiceData.items.map(item => `
+                                    <tr class="border-b border-border/50 hover:bg-surfaceLight/50 transition">
+                                        <td class="py-4">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-lg bg-surfaceLighter flex items-center justify-center flex-shrink-0">
+                                                    <i class="fas fa-mobile-alt text-primary"></i>
+                                                </div>
+                                                <span class="text-white font-medium">${item.name}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 text-gray-400 text-sm hidden sm:table-cell">${item.variant}</td>
+                                        <td class="py-4 text-center text-white">${item.qty}</td>
+                                        <td class="py-4 text-right text-gray-300">$${item.price.toFixed(2)}</td>
+                                        <td class="py-4 text-right text-white font-medium">$${item.total.toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="p-6 sm:p-8">
+                        <div class="flex flex-col md:flex-row justify-end gap-8">
+                            <div class="w-full md:w-72 space-y-3">
+                                <div class="flex justify-between text-gray-400 text-sm">
+                                    <span>Subtotal</span>
+                                    <span>$${invoiceData.subtotal.toFixed(2)}</span>
+                                </div>
+                                ${invoiceData.promoCode ? `
+                                    <div class="flex justify-between text-success text-sm">
+                                        <span>Discount (${invoiceData.promoCode})</span>
+                                        <span>-$${invoiceData.discount.toFixed(2)}</span>
+                                    </div>
+                                ` : ''}
+                                <div class="flex justify-between text-gray-400 text-sm">
+                                    <span>Shipping</span>
+                                    <span class="${invoiceData.shippingCost === 0 ? 'text-success' : 'text-white'}">${invoiceData.shippingCost === 0 ? 'Free' : '$' + invoiceData.shippingCost.toFixed(2)}</span>
+                                </div>
+                                <div class="flex justify-between text-gray-400 text-sm">
+                                    <span>Tax (8%)</span>
+                                    <span>$${invoiceData.tax.toFixed(2)}</span>
+                                </div>
+                                <div class="flex justify-between items-center pt-4 border-t border-border mt-4">
+                                    <span class="text-white font-bold text-lg">Total</span>
+                                    <span class="text-white font-bold text-2xl">$${invoiceData.total.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row justify-between gap-4 mt-8">
+                    <div class="flex gap-3">
+                        <button onclick="window.print()" class="btn-secondary px-6 py-3 rounded-xl font-medium text-white text-sm flex items-center gap-2">
+                            <i class="fas fa-print"></i> Print Invoice
+                        </button>
+                        <button onclick="downloadPDF()" class="btn-secondary px-6 py-3 rounded-xl font-medium text-white text-sm flex items-center gap-2">
+                            <i class="fas fa-download"></i> Download PDF
+                        </button>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="orders.html" class="bg-surface border border-border px-6 py-3 rounded-xl font-medium text-white text-sm inline-flex items-center gap-2 hover:bg-surfaceLight transition">
+                            <i class="fas fa-list"></i> View Orders
+                        </a>
+                        <a href="index.html" class="btn-primary px-6 py-3 rounded-xl font-medium text-white text-sm inline-flex items-center gap-2">
+                            <i class="fas fa-home"></i> Back to Home
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function downloadPDF() {
+            showToast('PDF download started...', 'success');
+            // Simulate download
+            setTimeout(() => {
+                const invoiceContent = `
+INVOICE #${invoiceData.id}
+Date: ${invoiceData.date}
+Status: ${invoiceData.status.toUpperCase()}
+
+BILLED TO:
+${invoiceData.customer.name}
+${invoiceData.customer.email}
+${invoiceData.customer.phone}
+
+SHIP TO:
+${invoiceData.shipping.name}
+${invoiceData.shipping.street}
+${invoiceData.shipping.city}, ${invoiceData.shipping.state} ${invoiceData.shipping.zip}
+${invoiceData.shipping.country}
+
+ITEMS:
+${invoiceData.items.map(i => `${i.name} (${i.variant}) - Qty: ${i.qty} - $${i.total.toFixed(2)}`).join('\n')}
+
+Subtotal: $${invoiceData.subtotal.toFixed(2)}
+${invoiceData.promoCode ? `Discount: -$${invoiceData.discount.toFixed(2)}` : ''}
+Shipping: ${invoiceData.shippingCost === 0 ? 'Free' : '$' + invoiceData.shippingCost.toFixed(2)}
+Tax: $${invoiceData.tax.toFixed(2)}
+Total: $${invoiceData.total.toFixed(2)}
+                `;
+                const blob = new Blob([invoiceContent], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `invoice-${invoiceData.id}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }, 500);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-green-500/10 border-green-500/30 text-green-400',
+                error: 'bg-red-500/10 border-red-500/30 text-red-400',
+                warning: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+                info: 'bg-primary/10 border-primary/30 text-primary'
+            };
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+            const toast = document.createElement('div');
+            toast.className = `toast-enter flex items-center gap-3 px-5 py-3 rounded-xl border ${colors[type]} text-sm font-medium shadow-lg max-w-sm bg-surface backdrop-blur-xl`;
+            toast.innerHTML = `<i class="${icons[type]}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
+
